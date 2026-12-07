@@ -46,6 +46,7 @@ export const CrmPage: React.FC<Props> = ({ onNavigate, onLogout }) => {
   const [settings, setSettings] = useState<CrmSettingsData | null>(null);
   const [smtpPassword, setSmtpPassword] = useState('');
   const [metrikaToken, setMetrikaToken] = useState('');
+  const [yandexClientId, setYandexClientId] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
   const [testingEmail, setTestingEmail] = useState(false);
   const [settingsMsg, setSettingsMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -538,17 +539,55 @@ export const CrmPage: React.FC<Props> = ({ onNavigate, onLogout }) => {
                       />
                     </div>
                   </div>
-                  <div className="text-[11px] text-slate-500">
-                    Получить токен чтения Метрики можно по{' '}
-                    <a
-                      href="https://oauth.yandex.ru/authorize?response_type=token&client_id=8ec75568222a46e19d7bdf9f0ce6f663"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0b3d66] font-bold hover:underline inline-flex items-center gap-0.5"
-                    >
-                      ссылке авторизации Яндекса <ExternalLink className="w-3 h-3" />
-                    </a>
-                    .
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-[11px] text-slate-600">
+                    <div className="font-bold text-[#072640]">Как получить OAuth-токен Яндекса (за 1 минуту):</div>
+                    <ol className="list-decimal pl-4 space-y-1">
+                      <li>
+                        Откройте{' '}
+                        <a
+                          href="https://oauth.yandex.ru/client/new"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#0b3d66] font-bold hover:underline inline-flex items-center gap-0.5"
+                        >
+                          oauth.yandex.ru/client/new <ExternalLink className="w-3 h-3" />
+                        </a>{' '}
+                        (под тем Яндекс-аккаунтом, где создан счётчик <code>{settings.metrika_counter_id}</code>).
+                      </li>
+                      <li>
+                        Название: <code>Hubei CRM</code> → Платформа: <strong>Веб-сервисы</strong> → нажмите{' '}
+                        <strong>«Подставить URL для отладки»</strong> → в «Доступ к данным» добавьте{' '}
+                        <code>metrika:read</code> → <strong>«Создать приложение»</strong>.
+                      </li>
+                      <li>Скопируйте <strong>ClientID</strong> созданного приложения и вставьте сюда:</li>
+                    </ol>
+                    <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                      <input
+                        type="text"
+                        value={yandexClientId}
+                        onChange={(e) => setYandexClientId(e.target.value.trim())}
+                        placeholder="Вставьте ваш ClientID из Яндекс OAuth..."
+                        className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-mono text-[11px]"
+                      />
+                      {yandexClientId ? (
+                        <a
+                          href={`https://oauth.yandex.ru/authorize?response_type=token&client_id=${encodeURIComponent(yandexClientId)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] px-3.5 py-1.5 rounded-lg font-extrabold shrink-0"
+                        >
+                          Получить токен → <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center justify-center bg-slate-200 text-slate-500 px-3.5 py-1.5 rounded-lg font-bold shrink-0">
+                          Введите ClientID
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-slate-500">
+                      После подтверждения доступа Яндекс выдаст токен (начинается на <code>y0_...</code> или{' '}
+                      <code>y3_...</code>) — вставьте его в поле выше и нажмите «Сохранить настройки».
+                    </div>
                   </div>
                 </div>
 

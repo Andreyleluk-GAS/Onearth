@@ -254,6 +254,152 @@ export interface PublicLeadPayload {
   attachment?: File | null;
 }
 
+export interface BiQueryParams {
+  source: 'metrika' | 'live';
+  date1: string;
+  date2: string;
+  group?: 'auto' | 'hour' | 'day' | 'week' | 'month';
+  compare?: boolean;
+  no_robots?: boolean;
+  ru_cis_only?: boolean;
+  channel?: string;
+  device?: string;
+  section?: string;
+  cross_dim?: string;
+  cross_val?: string;
+  force?: boolean;
+}
+
+export interface BiOverviewResponse {
+  status: 'connected' | 'no_token' | 'error';
+  source: 'metrika' | 'live';
+  counterId: number;
+  date1: string;
+  date2: string;
+  prevDate1?: string;
+  prevDate2?: string;
+  group?: 'hour' | 'day' | 'week' | 'month';
+  errorMessage?: string;
+  kpi?: {
+    visits: number;
+    users: number;
+    newUsers: number;
+    newUsersPct: number;
+    pageviews: number;
+    pageDepth: number;
+    avgDurationSec: number;
+    bounceRatePct: number;
+    goals: number;
+    leads: number;
+    conversionRatePct: number;
+    onlineNow: number;
+    visitsDeltaPct: number | null;
+    usersDeltaPct: number | null;
+    pageviewsDeltaPct: number | null;
+    goalsDeltaPct: number | null;
+    leadsDeltaPct: number | null;
+    lastUpdated: string;
+  };
+  timeseries?: Array<{
+    label: string;
+    start: string;
+    end: string;
+    visits: number;
+    prevVisits: number;
+    users: number;
+    newUsers: number;
+    pageviews: number;
+    pageDepth: number;
+    avgDurationSec: number;
+    bounceRatePct: number;
+    goals: number;
+    leads: number;
+  }>;
+  productMatrix?: Array<{
+    id: string;
+    name: string;
+    group: string;
+    path: string;
+    views: number;
+    uniqueUsers: number;
+    avgTimeSec: number;
+    bounceRatePct: number;
+    leads: number;
+    conversionPct: number;
+  }>;
+  topCities?: Array<{
+    city: string;
+    country: string;
+    visits: number;
+    users: number;
+    bounceRatePct: number;
+    avgDurationSec: number;
+    sharePct: number;
+    leads: number;
+  }>;
+  funnel?: Array<{ stage: string; count: number; pct: number }>;
+  insights?: Array<{ tone: 'good' | 'warn' | 'info'; title: string; text: string }>;
+}
+
+export interface BiExplorerRow {
+  key: string;
+  visits: number;
+  users: number;
+  newUsers: number;
+  newUsersPct: number;
+  pageviews: number;
+  pageDepth: number;
+  avgDurationSec: number;
+  bounceRatePct: number;
+  goals: number;
+  leads: number;
+  conversionRatePct: number;
+  sharePct: number;
+}
+
+export interface BiExplorerResponse {
+  status: 'connected' | 'error';
+  dimension: string;
+  label: string;
+  hitLevel?: boolean;
+  date1?: string;
+  date2?: string;
+  errorMessage?: string;
+  rows: BiExplorerRow[];
+  availableDimensions?: Array<{ id: string; label: string }>;
+}
+
+export interface BiHeatmapResponse {
+  date1: string;
+  date2: string;
+  days: string[];
+  grid: number[][];
+  maxValue: number;
+  peakLabel: string;
+}
+
+export interface BiGoalsResponse {
+  status: 'connected' | 'no_token' | 'error';
+  errorMessage?: string;
+  goals: Array<{
+    id: number;
+    name: string;
+    type: string;
+    reaches: number;
+    conversionPct: number;
+  }>;
+}
+
+export interface BiPreferences {
+  defaultDashboard: 'executive' | 'marketing' | 'audience' | 'explorer';
+  defaultSource: 'metrika' | 'live';
+  defaultNoRobots: boolean;
+  defaultRuCisOnly: boolean;
+  chartType: 'line' | 'area' | 'bar' | 'combo';
+  chartMetrics: string[];
+  visibleWidgets: Record<string, boolean>;
+}
+
 // ==============================================================================
 // Visitor / Session / UTM Tracking Helpers
 // ==============================================================================
@@ -639,6 +785,58 @@ export const crmApi = {
 
   getCatalogStats() {
     return authFetch<{ viewsBySlug: Record<string, number>; leadsBySlug: Record<string, number> }>('/api/crm/catalog-stats');
+  },
+
+  // --- Full B2B BI Studio ---
+  _buildBiQs(params: BiQueryParams & { dimension?: string; limit?: number }): string {
+    const qs = new URLSearchParams();
+    qs.set('source', params.source);
+    if (params.date1) qs.set('date1', params.date1);
+    if (params.date2) qs.set('date2', params.date2);
+    if (params.group) qs.set('group', params.group);
+    if (params.compare !== undefined) qs.set('compare', params.compare ? 'true' : 'false');
+    if (params.no_robots !== undefined) qs.set('no_robots', params.no_robots ? 'true' : 'false');
+    if (params.ru_cis_only !== undefined) qs.set('ru_cis_only', params.ru_cis_only ? 'true' : 'false');
+    if (params.channel && params.channel !== 'all') qs.set('channel', params.channel);
+    if (params.device && params.device !== 'all') qs.set('device', params.device);
+    if (params.section && params.section !== 'all') qs.set('section', params.section);
+    if (params.cross_dim) qs.set('cross_dim', params.cross_dim);
+    if (params.cross_val) qs.set('cross_val', params.cross_val);
+    if (params.dimension) qs.set('dimension', params.dimension);
+    if (params.limit) qs.set('limit', String(params.limit));
+    if (params.force) qs.set('force', 'true');
+    return qs.toString();
+  },
+
+  getBiOverview(params: BiQueryParams) {
+    return authFetch<BiOverviewResponse>(`/api/crm/bi/overview?${this._buildBiQs(params)}`);
+  },
+
+  getBiExplorer(params: BiQueryParams & { dimension: string; limit?: number }) {
+    return authFetch<BiExplorerResponse>(`/api/crm/bi/explorer?${this._buildBiQs(params)}`);
+  },
+
+  getBiExportCsvUrl(params: BiQueryParams & { dimension: string }): string {
+    return `${CRM_API_BASE}/api/crm/bi/export.csv?${this._buildBiQs(params)}&token=${encodeURIComponent(this.getToken())}`;
+  },
+
+  getBiHeatmap(params: BiQueryParams) {
+    return authFetch<BiHeatmapResponse>(`/api/crm/bi/heatmap?${this._buildBiQs(params)}`);
+  },
+
+  getBiGoals(params: BiQueryParams) {
+    return authFetch<BiGoalsResponse>(`/api/crm/bi/goals?${this._buildBiQs(params)}`);
+  },
+
+  getBiPreferences() {
+    return authFetch<BiPreferences>('/api/crm/bi/preferences');
+  },
+
+  saveBiPreferences(prefs: BiPreferences) {
+    return authFetch<BiPreferences>('/api/crm/bi/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(prefs),
+    });
   },
 
   // --- SEO ---
