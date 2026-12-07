@@ -14,6 +14,7 @@ import { KontaktyPage } from './pages/KontaktyPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { CrmPage } from './pages/CrmPage';
 import { crmService } from './services/crmService';
+import { crmApi } from './services/crmApi';
 import { trackMetrikaHit } from './services/yandexMetrika';
 import { useLanguage } from './i18n/LanguageContext';
 import { Grid, FileText, Truck, Phone, Zap } from 'lucide-react';
@@ -56,15 +57,39 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Track SPA pageviews in Yandex.Metrika and handle 301-style redirects
+  // Track SPA pageviews in Yandex.Metrika + Live VPS Analytics, sync dynamic SEO meta, handle redirects
+  const [seoPagesMap, setSeoPagesMap] = useState<
+    Record<string, { title: string; description: string; canonical: string; robots: string }>
+  >({});
+
+  useEffect(() => {
+    crmApi.getPublicSeoConfig().then((cfg) => {
+      if (cfg?.pages) setSeoPagesMap(cfg.pages);
+    });
+    if (crmApi.isAuthenticated()) {
+      crmApi.verifySession().then((u) => {
+        if (!u) setIsCrmAuthenticated(false);
+      });
+    }
+  }, []);
+
   useEffect(() => {
     trackMetrikaHit(currentPath);
+
+    // Apply live SEO config from CRM DB if present for current route
+    const key = currentPath.replace(/\/$/, '') || '/';
+    const pageSeo = seoPagesMap[key];
+    if (pageSeo && typeof document !== 'undefined') {
+      if (pageSeo.title) document.title = pageSeo.title;
+      const descMeta = document.querySelector('meta[name="description"]');
+      if (descMeta && pageSeo.description) descMeta.setAttribute('content', pageSeo.description);
+    }
 
     // Redirect legacy /kalkulyator to canonical /calculator-tr
     if (currentPath === '/kalkulyator' || currentPath === '/kalkulyator.html') {
       navigate('/calculator-tr');
     }
-  }, [currentPath]);
+  }, [currentPath, seoPagesMap]);
 
   const navigate = (path: string) => {
     const isGhPagesSubpath = typeof window !== 'undefined' && window.location.pathname.startsWith('/Onearth');

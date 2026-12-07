@@ -23,6 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT_DIR / "_VPS" / "deploy_config.json"
 DIST_DIR = ROOT_DIR / "dist"
 CAD_DIR = ROOT_DIR / "_ONLINE_CAD"
+CRM_DIR = ROOT_DIR / "_CRM_BACKEND"
 
 CAD_INCLUDE_PATHS = [
     "backend",
@@ -61,6 +62,30 @@ Restart=always
 RestartSec=3
 MemoryHigh=650M
 MemoryMax=1200M
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+"""
+
+CRM_SERVICE_UNIT = """[Unit]
+Description=Hubei Energy Production CRM, Live Analytics & SEO Backend (FastAPI + SQLite WAL)
+After=network.target
+
+[Service]
+Type=simple
+User={user}
+Group={user}
+WorkingDirectory={crm_root}
+Environment=PYTHONUNBUFFERED=1
+Environment=CRM_DATA_DIR=/var/lib/hubei-crm
+Environment=CRM_WEB_ROOT={web_root}
+ExecStart={crm_root}/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8001 --workers 1
+Restart=always
+RestartSec=3
+MemoryHigh=180M
+MemoryMax=300M
 StandardOutput=journal
 StandardError=journal
 
@@ -342,9 +367,95 @@ sudo systemctl is-active --quiet {cad_service}
     run_remote(vps, cmd, timeout=600)
 
 
+def build_crm_tar_bytes(crm_dir: Path) -> tuple[bytes, str]:
+    buf = io.BytesIO()
+    req_file = crm_dir / "requirements.txt"
+    req_hash = hashlib.sha256(req_file.read_bytes()).hexdigest()
+    with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=6) as tar:
+        for item in sorted(crm_dir.rglob("*")):
+            rel = item.relative_to(crm_dir)
+            if any(part in CAD_EXCLUDE_NAMES for part in rel.parts):
+                continue
+            if item.suffix in {".pyc", ".pyo", ".db", ".db-wal", ".db-shm"}:
+                continue
+            tar.add(item, arcname=rel.as_posix(), recursive=False)
+    return buf.getvalue(), req_hash
+
+
+def deploy_crm(vps: paramiko.SSHClient, cfg: dict) -> None:
+    if not CRM_DIR.exists() or not (CRM_DIR / "app.py").exists():
+        log("  [SKIP] _CRM_BACKEND not found locally.")
+        return
+
+    vps_cfg = cfg["vps"]
+    crm_root = vps_cfg.get("crm_root", "/opt/hubei-crm")
+    crm_service = vps_cfg.get("crm_service", "hubei-crm")
+    web_root = vps_cfg["web_root"]
+    user = vps_cfg["user"]
+
+    log("\n=== [3/4] Packing & uploading CRM / Analytics / SEO backend (_CRM_BACKEND/) ===")
+    tar_data, req_hash = build_crm_tar_bytes(CRM_DIR)
+    remote_tar = "/tmp/hubei_crm.tar.gz"
+    upload_bytes_fast(vps, tar_data, remote_tar)
+
+    unit_content = CRM_SERVICE_UNIT.format(user=user, crm_root=crm_root, web_root=web_root)
+    cmd = f"""set -euo pipefail
+sudo mkdir -p {crm_root} /var/lib/hubei-crm/uploads /var/lib/hubei-crm/backups
+sudo chown -R {user}:{user} {crm_root} /var/lib/hubei-crm
+
+find {crm_root} -maxdepth 1 -type f -name '*.py' -delete
+tar -xzf {remote_tar} -C {crm_root}
+rm -f {remote_tar}
+
+HASH_FILE="{crm_root}/.requirements.sha256"
+NEED_PIP=0
+if [ ! -x "{crm_root}/.venv/bin/uvicorn" ]; then
+  NEED_PIP=1
+elif [ ! -f "$HASH_FILE" ] || [ "$(cat "$HASH_FILE")" != "{req_hash}" ]; then
+  NEED_PIP=1
+fi
+
+if [ "$NEED_PIP" = "1" ]; then
+  echo "Installing/updating lightweight Python venv for CRM backend..."
+  if [ ! -d "{crm_root}/.venv" ]; then
+    python3 -m venv "{crm_root}/.venv"
+  fi
+  "{crm_root}/.venv/bin/pip" install --no-cache-dir -r "{crm_root}/requirements.txt" -q
+  echo "{req_hash}" > "$HASH_FILE"
+  echo "CRM Python dependencies installed."
+else
+  echo "CRM requirements.txt unchanged — skipping pip install."
+fi
+
+cat <<'UNITEOF' | sudo tee /etc/systemd/system/{crm_service}.service >/dev/null
+{unit_content}
+UNITEOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable {crm_service} >/dev/null 2>&1
+sudo systemctl restart {crm_service}
+
+for i in $(seq 1 15); do
+  if curl -sf http://127.0.0.1:8001/api/crm/health >/dev/null 2>&1; then
+    echo "CRM service {crm_service} is UP and healthy!"
+    break
+  fi
+  sleep 1
+done
+
+sudo systemctl is-active --quiet {crm_service}
+
+# Re-apply saved SEO settings from CRM DB onto deployed SSG HTML / robots.txt / sitemap.xml
+if [ -f "{crm_root}/apply_seo_cli.py" ] && [ -d "{web_root}" ]; then
+  CRM_DATA_DIR=/var/lib/hubei-crm CRM_WEB_ROOT={web_root} "{crm_root}/.venv/bin/python" "{crm_root}/apply_seo_cli.py" || true
+fi
+"""
+    run_remote(vps, cmd, timeout=300)
+
+
 def verify_vps(vps: paramiko.SSHClient, cfg: dict) -> None:
     domain = cfg.get("domain", "hubeienergy.ru")
-    log("\n=== [3/3] Verifying live HTTPS site & Online CAD API on VPS ===")
+    log("\n=== [4/4] Verifying live HTTPS site, Online CAD & CRM API on VPS ===")
     cmd = f"""set -euo pipefail
 echo -n "HTTPS / ({domain}): "
 curl -s -o /dev/null -w "%{{http_code}}\\n" --resolve {domain}:443:127.0.0.1 https://{domain}/
@@ -354,8 +465,11 @@ echo -n "HTTPS /robots.txt: "
 curl -s -o /dev/null -w "%{{http_code}}\\n" --resolve {domain}:443:127.0.0.1 https://{domain}/robots.txt
 echo -n "HTTPS /sitemap.xml: "
 curl -s -o /dev/null -w "%{{http_code}}\\n" --resolve {domain}:443:127.0.0.1 https://{domain}/sitemap.xml
-echo -n "HTTPS /api/health (via Nginx -> uvicorn): "
+echo -n "HTTPS /api/health (CAD): "
 curl -sf --resolve {domain}:443:127.0.0.1 https://{domain}/api/health
+echo ""
+echo -n "HTTPS /api/crm/health (CRM): "
+curl -sf --resolve {domain}:443:127.0.0.1 https://{domain}/api/crm/health
 echo ""
 echo "--- Server resources after deploy ---"
 free -h | grep -E "Mem|Swap"
@@ -365,18 +479,31 @@ df -h / | tail -n 1
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Deploy hubeienergy.ru + Online CAD to VPS")
+    parser = argparse.ArgumentParser(description="Deploy hubeienergy.ru + Online CAD + CRM to VPS")
     parser.add_argument("--site-only", action="store_true", help="Deploy only static frontend dist/")
     parser.add_argument("--cad-only", action="store_true", help="Deploy only _ONLINE_CAD backend")
+    parser.add_argument("--crm-only", action="store_true", help="Deploy only _CRM_BACKEND")
     args = parser.parse_args()
 
+    deploy_all = not (args.site_only or args.cad_only or args.crm_only)
     cfg = load_config()
     vps, bastion = open_vps_connection(cfg)
     try:
-        if not args.cad_only:
+        if deploy_all or args.site_only:
             deploy_site(vps, cfg)
-        if not args.site_only:
+            # Re-apply saved SEO settings if CRM backend is already installed
+            if args.site_only:
+                run_remote(
+                    vps,
+                    f"if [ -x /opt/hubei-crm/.venv/bin/python ] && [ -f /opt/hubei-crm/apply_seo_cli.py ]; then "
+                    f"CRM_DATA_DIR=/var/lib/hubei-crm CRM_WEB_ROOT={cfg['vps']['web_root']} "
+                    f"/opt/hubei-crm/.venv/bin/python /opt/hubei-crm/apply_seo_cli.py || true; fi",
+                    timeout=30,
+                )
+        if deploy_all or args.cad_only:
             deploy_cad(vps, cfg)
+        if deploy_all or args.crm_only:
+            deploy_crm(vps, cfg)
         verify_vps(vps, cfg)
     finally:
         vps.close()

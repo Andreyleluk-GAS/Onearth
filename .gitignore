@@ -51,5 +51,6 @@ _VPS/
 *.key
 .agents/
 _ONLINE_CAD/
+_CRM_BACKEND/
 __pycache__/
 *.pyc

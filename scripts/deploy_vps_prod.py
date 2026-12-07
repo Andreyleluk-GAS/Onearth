@@ -24,12 +24,13 @@ def main() -> int:
         print(f"[ОШИБКА] Не найден файл {cfg_path}!")
         return 1
 
-    skip_build = "--cad-only" in sys.argv or "--skip-build" in sys.argv
+    skip_build = "--cad-only" in sys.argv or "--crm-only" in sys.argv or "--skip-build" in sys.argv
     if not skip_build:
         print("[1/2] Сборка боевой версии сайта (DEPLOY_TARGET=prod, API=same-origin)...")
         build_env = os.environ.copy()
         build_env["DEPLOY_TARGET"] = "prod"
         build_env["VITE_CAD_API_URL"] = "same-origin"
+        build_env["VITE_CRM_API_URL"] = "same-origin"
         npm_cmd = "npm.cmd" if os.name == "nt" else "npm"
         res = subprocess.run([npm_cmd, "run", "build:full"], cwd=ROOT_DIR, env=build_env)
         if res.returncode != 0:

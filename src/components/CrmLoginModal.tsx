@@ -17,22 +17,21 @@ export const CrmLoginModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
 
-    setTimeout(() => {
-      const ok = crmService.login(username, password);
+    try {
+      await crmService.login(username, password);
+      setPassword('');
+      setError(null);
+      onLoginSuccess();
+    } catch (err: any) {
+      setError(err?.message || 'Неверный логин или пароль. Доступ разрешён только администратору.');
+    } finally {
       setIsLoading(false);
-      if (ok) {
-        setPassword('');
-        setError(null);
-        onLoginSuccess();
-      } else {
-        setError('Неверный логин или пароль. Доступ разрешён только администратору.');
-      }
-    }, 250);
+    }
   };
 
   return (

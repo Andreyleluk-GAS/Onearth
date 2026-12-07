@@ -60,6 +60,9 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
   const [tzContact, setTzContact] = useState('');
   const [tzPhone, setTzPhone] = useState('');
   const [tzEmail, setTzEmail] = useState('');
+  const [tzAttachment, setTzAttachment] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedLeadId, setSubmittedLeadId] = useState('');
 
@@ -187,13 +190,14 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
       : `Запрос ТЗ на трансформатор: ${effectivePower} — ${voltageHV}/${voltageLV}`
   )}&body=${encodeURIComponent(getTzSummary())}`;
 
-  const handleSubmitTz = () => {
+  const handleSubmitTz = async () => {
+    setSubmitError(null);
     if (!consentGiven) {
       setConsentError(true);
       return;
     }
     if (!tzPhone.trim() && !tzEmail.trim()) {
-      alert(
+      setSubmitError(
         language === 'zh'
           ? '请提供联系电话或电子邮箱，以便外贸工程师向您发送技术方案和报价。'
           : language === 'en'
@@ -217,8 +221,9 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
     if (options.ruPassport) checkedList.push(t.poTz.optRuPassport);
     if (options.dimensionsLimit) checkedList.push(t.poTz.optDimensionsLimit);
 
+    setIsSubmitting(true);
     try {
-      const newLead = crmService.addLead({
+      const res = await crmService.submitLead({
         companyName: tzCompany.trim() || 'Заказчик по ТЗ',
         contactName: tzContact.trim() || 'Инженер / Снабжение',
         phone: tzPhone.trim() || 'Не указан',
@@ -229,25 +234,24 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
         voltageHV,
         voltageLV,
         comment: `Схема: ${phaseVector}, Uk=${uk}, Регулирование=${regulation}, Охлаждение=${cooling}, Обмотки=${getWindingsLabel()}, Потери=${getLossClassLabel()}, Изоляция=${insulationClass}, Кожух=${enclosure}, Установка=${installation}, Высота=${altitude}. Доп. опции: ${checkedList.join(', ') || 'нет'}. Примечания: ${comments || 'нет'}`,
-        status: 'new',
         source: 'configurator_tz',
+        attachment: tzAttachment,
       });
-      if (newLead && newLead.id) {
-        setSubmittedLeadId(newLead.id);
+      if (res?.id) {
+        setSubmittedLeadId(res.id);
       }
       trackMetrikaGoal('lead_tz_submit', {
         power: effectivePower,
         voltageHV,
         voltageLV,
-        method: 'crm_direct_submit',
+        method: 'crm_db_submit',
       });
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('crm-lead-added'));
-      }
-    } catch {
-      // safe fallback
+      setIsSubmitted(true);
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Ошибка отправки заявки. Повторите попытку.');
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsSubmitted(true);
   };
 
   const handleCopy = async () => {
@@ -256,20 +260,6 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
       return;
     }
     try {
-      crmService.addLead({
-        companyName: 'Заказчик по ТЗ (Копирование опросного листа)',
-        contactName: 'Снабжение / Главный энергетик',
-        phone: 'В опросном листе',
-        email: 'info@hubeienergy.ru',
-        categoryTitle: `Изготовление по ТЗ (${effectivePower}, ${voltageHV}/${voltageLV})`,
-        categorySlug: 'po-tz',
-        powerKva: effectivePower,
-        voltageHV,
-        voltageLV,
-        comment: `Схема: ${phaseVector}, Uk=${uk}, Регулирование=${regulation}. ${comments || ''}`,
-        status: 'new',
-        source: 'configurator_tz',
-      });
       trackMetrikaGoal('lead_tz_copy', {
         power: effectivePower,
         voltageHV,
@@ -786,7 +776,30 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
                 />
               </div>
             </div>
+
+            <div className="mt-4 pt-4 border-t border-slate-100">
+              <label className="block font-semibold text-slate-700 mb-1.5 text-xs">
+                Прикрепить файл ТЗ / однолинейную схему / опросный лист (PDF, DOCX, XLSX, DXF, STEP, ZIP — до 15 МБ):
+              </label>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.dxf,.dwg,.step,.stp,.png,.jpg,.jpeg,.zip"
+                onChange={(e) => setTzAttachment(e.target.files?.[0] || null)}
+                className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-200 file:text-slate-800 hover:file:bg-slate-300 cursor-pointer"
+              />
+              {tzAttachment && (
+                <p className="text-xs text-emerald-700 font-semibold mt-1.5">
+                  Прикреплён файл: {tzAttachment.name} ({(tzAttachment.size / 1024).toFixed(1)} КБ)
+                </p>
+              )}
+            </div>
           </div>
+
+          {submitError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+              {submitError}
+            </div>
+          )}
 
           {/* Block 5: Mandatory 152-FZ Consent Checkbox */}
           <div
@@ -831,11 +844,12 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={handleSubmitTz}
-                  className="inline-flex items-center justify-center gap-2 bg-[#0b3d66] hover:bg-navy-dark text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#0b3d66] hover:bg-navy-dark disabled:opacity-60 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
                 >
                   <Send className="w-4 h-4 text-[#e6a417]" />
-                  {t.poTz.sendEmailBtn}
+                  {isSubmitting ? 'Отправка в CRM...' : t.poTz.sendEmailBtn}
                 </button>
 
                 <button

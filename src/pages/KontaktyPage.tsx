@@ -65,7 +65,7 @@ export const KontaktyPage: React.FC<Props> = () => {
       : `Запрос оборудования — ${formCompany || 'Трансформаторы'}`
   )}&body=${encodeURIComponent(getEmailText())}`;
 
-  const handleSubmitContact = (e?: React.FormEvent) => {
+  const handleSubmitContact = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!consentGiven) {
       setConsentError(true);
@@ -83,7 +83,7 @@ export const KontaktyPage: React.FC<Props> = () => {
     }
 
     try {
-      const newLead = crmService.addLead({
+      const res = await crmService.submitLead({
         companyName: formCompany.trim() || 'Без названия',
         contactName: formName.trim() || 'Контактное лицо',
         phone: formPhone.trim() || 'Не указан',
@@ -92,24 +92,20 @@ export const KontaktyPage: React.FC<Props> = () => {
         categorySlug: 'kontakty',
         powerKva: 'По согласованию',
         comment: formComment.trim(),
-        status: 'new',
-        source: 'header_rfq',
+        source: 'kontakty',
       });
-      if (newLead && newLead.id) {
-        setSubmittedLeadId(newLead.id);
+      if (res?.id) {
+        setSubmittedLeadId(res.id);
       }
       trackMetrikaGoal('lead_quote_request', {
         source: 'contacts_page',
         company: formCompany || undefined,
-        method: 'crm_direct_submit',
+        method: 'crm_db_submit',
       });
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('crm-lead-added'));
-      }
-    } catch {
-      // safe fallback
+      setIsSubmitted(true);
+    } catch (err: any) {
+      alert(err?.message || 'Ошибка отправки заявки. Повторите попытку.');
     }
-    setIsSubmitted(true);
   };
 
   const handleCopy = async () => {

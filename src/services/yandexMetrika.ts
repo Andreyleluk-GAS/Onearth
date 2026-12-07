@@ -1,5 +1,5 @@
-// Yandex.Metrika Helper for SPA navigation and conversion goals
-import { telemetryService } from './telemetryService';
+// Yandex.Metrika + First-Party Live Server Analytics Helper
+import { crmApi } from './crmApi';
 
 export const YANDEX_METRIKA_COUNTER_ID = 114211100;
 
@@ -15,13 +15,13 @@ declare global {
 }
 
 /**
- * Tracks a pageview hit in Yandex.Metrika for SPA route transitions
+ * Tracks a real pageview hit in both our VPS live analytics DB and official Yandex.Metrika
  */
 export const trackMetrikaHit = (path: string, title?: string): void => {
   if (typeof window === 'undefined') return;
   try {
-    // 1. Record in local live telemetry engine
-    telemetryService.recordHit(path, title);
+    // 1. Transmit to real VPS First-Party Analytics DB (SQLite WAL)
+    crmApi.trackPageview(path, title);
 
     // 2. Transmit to official Yandex.Metrika
     const fullUrl = `${window.location.origin}${path.startsWith('/') ? path : `/${path}`}`;
@@ -32,21 +32,19 @@ export const trackMetrikaHit = (path: string, title?: string): void => {
       });
     }
   } catch (err) {
-    // Non-critical logging
-    console.debug('[Yandex.Metrika] Hit tracking error:', err);
+    console.debug('[Analytics] Hit tracking error:', err);
   }
 };
 
 /**
- * Sends a conversion goal event to Yandex.Metrika with backward and forward compatibility
+ * Sends a conversion goal event to both our VPS live analytics DB and official Yandex.Metrika
  */
 export const trackMetrikaGoal = (goalName: string, params?: Record<string, any>): void => {
   if (typeof window === 'undefined') return;
   try {
-    // 1. Record in local live telemetry engine
-    telemetryService.recordGoal(goalName, params);
+    // 1. Transmit to real VPS First-Party Analytics DB
+    crmApi.trackGoal(goalName, params);
 
-    // Goal alias mapping for comprehensive Yandex.Metrika goal coverage
     const aliasMap: Record<string, string[]> = {
       lead_quote_request: ['lead_quote_request', 'lead_form_quote_submit'],
       lead_form_quote_submit: ['lead_form_quote_submit', 'lead_quote_request'],
@@ -69,9 +67,8 @@ export const trackMetrikaGoal = (goalName: string, params?: Record<string, any>)
       targetGoals.forEach((target) => {
         window.ym?.(YANDEX_METRIKA_COUNTER_ID, 'reachGoal', target, params);
       });
-      console.log(`[Yandex.Metrika] Goals registered: ${targetGoals.join(', ')}`, params);
     }
   } catch (err) {
-    console.debug('[Yandex.Metrika] Goal error:', err);
+    console.debug('[Analytics] Goal error:', err);
   }
 };

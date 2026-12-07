@@ -28,6 +28,9 @@ export const RequestQuoteModal: React.FC<Props> = ({
   const [consentGiven, setConsentGiven] = useState(false);
   const [consentError, setConsentError] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<File | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedLeadId, setSubmittedLeadId] = useState('');
 
@@ -42,6 +45,8 @@ export const RequestQuoteModal: React.FC<Props> = ({
       setIsCopied(false);
       setConsentGiven(false);
       setConsentError(false);
+      setSubmitError(null);
+      setAttachment(null);
     }
   }, [initialCategorySlug, initialPower, isOpen]);
 
@@ -154,19 +159,27 @@ export const RequestQuoteModal: React.FC<Props> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!consentGiven) {
       setConsentError(true);
       return;
     }
     if (!phone.trim() && !email.trim()) {
-      alert(language === 'zh' ? '请提供联系电话或电子邮箱以便我们与您联系。' : language === 'en' ? 'Please provide a phone number or email address.' : 'Пожалуйста, укажите контактный телефон или email для связи.');
+      setSubmitError(
+        language === 'zh'
+          ? '请提供联系电话或电子邮箱以便我们与您联系。'
+          : language === 'en'
+          ? 'Please provide a phone number or email address.'
+          : 'Пожалуйста, укажите контактный телефон или email для связи.'
+      );
       return;
     }
-    // Auto-record lead directly in CRM
+
+    setIsSubmitting(true);
     try {
-      const newLead = crmService.addLead({
+      const res = await crmService.submitLead({
         companyName: company.trim() || 'Без названия',
         contactName: contactName.trim() || 'Контактное лицо',
         phone: phone.trim() || 'Не указан',
@@ -175,26 +188,24 @@ export const RequestQuoteModal: React.FC<Props> = ({
         categorySlug,
         powerKva: power,
         comment: comment.trim(),
-        status: 'new',
         source: 'catalog_card',
+        attachment,
       });
-      if (newLead && newLead.id) {
-        setSubmittedLeadId(newLead.id);
+      if (res?.id) {
+        setSubmittedLeadId(res.id);
       }
       trackMetrikaGoal('lead_quote_request', {
         categorySlug,
         power,
         company: company || undefined,
-        method: 'crm_direct_submit',
+        method: 'crm_db_submit',
       });
-      // Notify other tabs/windows if CRM is open
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('crm-lead-added'));
-      }
-    } catch {
-      // safe fallback
+      setIsSubmitted(true);
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Ошибка отправки заявки. Повторите попытку.');
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsSubmitted(true);
   };
 
   return (
@@ -383,14 +394,39 @@ export const RequestQuoteModal: React.FC<Props> = ({
                 )}
               </div>
 
+              {/* Optional TZ/Spec Attachment */}
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Прикрепить ТЗ / схему / опросный лист <span className="text-slate-400 font-normal">(опционально, до 15 МБ)</span>
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.dxf,.dwg,.step,.stp,.png,.jpg,.jpeg,.zip"
+                  onChange={(e) => setAttachment(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer"
+                />
+                {attachment && (
+                  <p className="text-[11px] text-emerald-700 mt-1 font-medium">
+                    Выбран файл: {attachment.name} ({(attachment.size / 1024).toFixed(1)} КБ)
+                  </p>
+                )}
+              </div>
+
+              {submitError && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                  {submitError}
+                </div>
+              )}
+
               {/* Actions */}
               <div className="pt-2 flex flex-col sm:flex-row gap-2">
                 <button
                   type="submit"
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 text-center cursor-pointer"
+                  disabled={isSubmitting}
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[#e6a417] hover:bg-[#d2930f] disabled:opacity-60 text-[#072640] py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 text-center cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  {t.quoteModal.sendEmailBtn}
+                  {isSubmitting ? 'Отправка...' : t.quoteModal.sendEmailBtn}
                 </button>
 
                 <button
