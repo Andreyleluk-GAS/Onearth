@@ -12,7 +12,23 @@ if (!fs.existsSync(distDir)) {
   process.exit(1);
 }
 
-const baseIndexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
+const isStaging = process.env.DEPLOY_TARGET === 'staging';
+let baseIndexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
+if (isStaging) {
+  if (/<meta\s+name="robots"\s+content=".*?"\s*\/?>/i.test(baseIndexHtml)) {
+    baseIndexHtml = baseIndexHtml.replace(
+      /<meta\s+name="robots"\s+content=".*?"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow" />'
+    );
+  } else {
+    baseIndexHtml = baseIndexHtml.replace(
+      '</head>',
+      '  <meta name="robots" content="noindex, nofollow" />\n</head>'
+    );
+  }
+  fs.writeFileSync(path.join(distDir, 'index.html'), baseIndexHtml);
+  console.log('ℹ️ Set noindex, nofollow meta tag in dist/index.html for STAGING');
+}
 
 const PAGES_TO_PRERENDER = [
   {
@@ -460,8 +476,11 @@ console.log('✅ Generated dist/404.html for GitHub Pages SPA routing');
 fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
 console.log('✅ Generated dist/.nojekyll');
 
-// Ensure CNAME exists in dist for GitHub Pages custom domain
-fs.writeFileSync(path.join(distDir, 'CNAME'), 'hubeienergy.ru\n');
-console.log('✅ Generated dist/CNAME (hubeienergy.ru)');
+// Never emit CNAME into dist (custom domain hubeienergy.ru is served by VPS, not GitHub Pages)
+const distCnamePath = path.join(distDir, 'CNAME');
+if (fs.existsSync(distCnamePath)) {
+  fs.unlinkSync(distCnamePath);
+}
+console.log(`ℹ️ Target mode: ${isStaging ? 'STAGING (GitHub Pages without CNAME)' : 'PRODUCTION (VPS hubeienergy.ru)'}`);
 
 console.log('🎉 SSG snapshots successfully generated.');

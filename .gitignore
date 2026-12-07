@@ -43,3 +43,13 @@ Feedback/*.txt
 start_data/
 backups/
 ADD/
+
+# VPS secrets, SSH keys, local agent & backend dirs (never push to public GitHub)
+_VPS/
+*.pem
+*.ppk
+*.key
+.agents/
+_ONLINE_CAD/
+__pycache__/
+*.pyc

@@ -6,13 +6,20 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.resolve(rootDir, 'public');
+const distDir = path.resolve(rootDir, 'dist');
+const isStaging = process.env.DEPLOY_TARGET === 'staging';
 
 if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
 }
 
-// 1. Generate robots.txt according to Yandex & Google B2B specifications
-const robotsTxt = `# robots.txt for Hubei Onearth Trading Company Limited
+// 1. Generate robots.txt according to DEPLOY_TARGET (staging vs production)
+const robotsTxt = isStaging
+  ? `# Staging preview (GitHub Pages) — indexing disabled
+User-agent: *
+Disallow: /
+`
+  : `# robots.txt for Hubei Onearth Trading Company Limited
 # B2B Platform for Power Transformers Import from China (FCA Manzhouli)
 
 User-agent: Yandex
@@ -50,8 +57,13 @@ Allow: /
 Sitemap: https://hubeienergy.ru/sitemap.xml
 `;
 
-fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt.trim());
-console.log('✅ Generated public/robots.txt');
+if (!isStaging) {
+  fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt.trim() + '\n');
+}
+if (fs.existsSync(distDir)) {
+  fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt.trim() + '\n');
+}
+console.log(`✅ Generated robots.txt (mode: ${isStaging ? 'STAGING noindex' : 'PRODUCTION'})`);
 
 // 2. Canonical URLs list for Hubei Onearth Trading
 const CANONICAL_URLS = [
@@ -86,8 +98,16 @@ ${CANONICAL_URLS.map(
 ).join('\n')}
 </urlset>`;
 
-fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml.trim());
-console.log('✅ Generated public/sitemap.xml');
+if (!isStaging) {
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml.trim() + '\n');
+  if (fs.existsSync(distDir)) {
+    fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml.trim() + '\n');
+  }
+  console.log('✅ Generated sitemap.xml');
+} else if (fs.existsSync(path.join(distDir, 'sitemap.xml'))) {
+  fs.unlinkSync(path.join(distDir, 'sitemap.xml'));
+  console.log('ℹ️ Removed dist/sitemap.xml for STAGING build');
+}
 
 // 3. Generate 40-Keyword SEO Semantics CSV Export across 5 Clusters
 const csvRows = [

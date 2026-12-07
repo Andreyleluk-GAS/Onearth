@@ -158,7 +158,17 @@ const DEFAULT_PARAMS: CadParams = {
   radiator_panel_width: 420,
 };
 
-const CAD_API_URL = (import.meta.env?.VITE_CAD_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const _rawCadApiUrl = import.meta.env?.VITE_CAD_API_URL as string | undefined;
+const CAD_API_URL =
+  _rawCadApiUrl === 'same-origin'
+    ? ''
+    : _rawCadApiUrl
+      ? _rawCadApiUrl.replace(/\/$/, '')
+      : typeof window !== 'undefined' &&
+          (window.location.hostname === 'hubeienergy.ru' ||
+            window.location.hostname === 'www.hubeienergy.ru')
+        ? ''
+        : 'http://127.0.0.1:8000';
 
 export const OnlineCadPage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) => {
   // Primary operational requirements (ТЗ)
