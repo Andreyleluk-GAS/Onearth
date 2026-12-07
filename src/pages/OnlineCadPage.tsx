@@ -168,7 +168,9 @@ const CAD_API_URL =
           (window.location.hostname === 'hubeienergy.ru' ||
             window.location.hostname === 'www.hubeienergy.ru')
         ? ''
-        : 'http://127.0.0.1:8000';
+        : typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')
+          ? 'https://hubeienergy.ru'
+          : 'http://127.0.0.1:8000';
 
 export const OnlineCadPage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) => {
   // Primary operational requirements (ТЗ)

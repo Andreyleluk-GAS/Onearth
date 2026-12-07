@@ -36,6 +36,7 @@ jobs:
       - name: Build site with SSG and assets (Staging mirror, noindex)
         env:
           DEPLOY_TARGET: staging
+          VITE_CAD_API_URL: https://hubeienergy.ru
         run: npm run build:full
 
       - name: Setup Pages

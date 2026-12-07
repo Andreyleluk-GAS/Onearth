@@ -32,6 +32,7 @@ def main() -> int:
     print("\n[2/4] Тестовая сборка (DEPLOY_TARGET=staging, noindex)...")
     build_env = os.environ.copy()
     build_env["DEPLOY_TARGET"] = "staging"
+    build_env["VITE_CAD_API_URL"] = "https://hubeienergy.ru"
     npm_cmd = "npm.cmd" if os.name == "nt" else "npm"
     res = run([npm_cmd, "run", "build:full"], env=build_env, check=False)
     if res.returncode != 0:

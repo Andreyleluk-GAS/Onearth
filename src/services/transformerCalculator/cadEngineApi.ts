@@ -5,10 +5,21 @@
 
 import { TransformerCalculationInput } from './types';
 
-export const CAD_API_BASE_URL = (
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CAD_API_URL) ||
-  'http://127.0.0.1:8000'
-).replace(/\/$/, '');
+const _rawCadApiBase =
+  typeof import.meta !== 'undefined' ? (import.meta.env?.VITE_CAD_API_URL as string | undefined) : undefined;
+
+export const CAD_API_BASE_URL =
+  _rawCadApiBase === 'same-origin'
+    ? ''
+    : _rawCadApiBase
+      ? _rawCadApiBase.replace(/\/$/, '')
+      : typeof window !== 'undefined' &&
+          (window.location.hostname === 'hubeienergy.ru' ||
+            window.location.hostname === 'www.hubeienergy.ru')
+        ? ''
+        : typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')
+          ? 'https://hubeienergy.ru'
+          : 'http://127.0.0.1:8000';
 
 export interface CadBomItem {
   item_number: number;
