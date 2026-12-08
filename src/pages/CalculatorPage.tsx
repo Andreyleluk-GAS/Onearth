@@ -431,7 +431,7 @@ export const CalculatorPage: React.FC<Props> = ({
 
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="font-bold text-slate-900 block">
-                  Рассчитывает ли система системы охлаждения ONAN (М) и ONAF (Д)?
+                  Рассчитывает ли калькулятор охлаждение ONAN (М) и ONAF (Д)?
                 </span>
                 <p className="text-slate-600 leading-relaxed">
                   Да, для масляных трансформаторов рассчитывается тепловой баланс, число панельных радиаторов и принудительное дутьё вентиляторами (ONAF / Д) с резервированием N+1, а для сухих трансформаторов ТСЛ — естественное (AN) и принудительное (AF) охлаждение.

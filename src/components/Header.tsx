@@ -32,7 +32,6 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
   const navItems = [
     { label: t.nav.home, path: '/' },
     { label: t.nav.catalog, path: '/katalog/', hasDropdown: true },
-    { label: 'Онлайн-расчет', path: '/calculator-tr/', isHighlight: true },
     { label: t.nav.custom, path: '/po-tz/' },
     { label: t.nav.delivery, path: '/postavka/' },
     { label: t.nav.contacts, path: '/kontakty/' },
@@ -102,7 +101,7 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
         </SpaLink>
 
         {/* Desktop Navigation */}
-        <nav aria-label="Основная навигация" className="hidden lg:flex items-center gap-5">
+        <nav aria-label="Основная навигация" className="hidden lg:flex items-center gap-6">
           {navItems.map((item) => {
             const cleanItem = item.path.replace(/\/$/, '') || '/';
             const isActive =
@@ -121,7 +120,7 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
                   <SpaLink
                     to={item.path}
                     onNavigate={handleNav}
-                    className={`inline-flex items-center gap-1 text-sm font-bold transition-colors py-1 ${
+                    className={`inline-flex items-center gap-1 text-sm font-bold whitespace-nowrap transition-colors py-1 ${
                       isActive ? 'text-[#0b3d66] border-b-2 border-[#0b3d66]' : 'text-slate-700 hover:text-[#0b3d66]'
                     }`}
                   >
@@ -188,33 +187,12 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
               );
             }
 
-            if (item.isHighlight) {
-              return (
-                <SpaLink
-                  key={item.path}
-                  to={item.path}
-                  onNavigate={handleNav}
-                  className={`inline-flex items-center gap-1.5 text-sm font-bold px-2.5 py-1 rounded-lg transition-all ${
-                    isActive
-                      ? 'bg-[#0b3d66] text-white shadow-sm'
-                      : 'bg-amber-50 text-[#0b3d66] border border-[#e6a417]/50 hover:bg-[#0b3d66] hover:text-white'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#e6a417]" />
-                  <span>{item.label}</span>
-                  <span className="text-[9px] bg-[#e6a417] text-[#072640] font-black px-1 py-0.5 rounded uppercase leading-none">
-                    CAD
-                  </span>
-                </SpaLink>
-              );
-            }
-
             return (
               <SpaLink
                 key={item.path}
                 to={item.path}
                 onNavigate={handleNav}
-                className={`text-sm font-bold transition-colors py-1 ${
+                className={`text-sm font-bold whitespace-nowrap transition-colors py-1 ${
                   isActive
                     ? 'text-[#0b3d66] border-b-2 border-[#0b3d66]'
                     : 'text-slate-700 hover:text-[#0b3d66]'
@@ -227,13 +205,13 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
         </nav>
 
         {/* CTA Button */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => onOpenQuoteModal()}
-            className="inline-flex items-center gap-2 bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all active:scale-95"
+            className="inline-flex items-center gap-2 bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider whitespace-nowrap shadow-md hover:shadow-lg transition-all active:scale-95"
           >
-            <Zap className="w-3.5 h-3.5" />
+            <Zap className="w-3.5 h-3.5 shrink-0" />
             {t.nav.rfq}
           </button>
         </div>
@@ -265,17 +243,23 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
                 <SpaLink
                   to={item.path}
                   onNavigate={handleNav}
-                  className={`block w-full text-left py-2 px-3 rounded-lg text-sm font-bold ${
-                    item.isHighlight
-                      ? 'bg-gradient-to-r from-[#072640] to-[#0b3d66] text-white border border-[#e6a417]/35 flex items-center justify-between'
-                      : 'text-slate-800 hover:bg-slate-50 hover:text-navy'
-                  }`}
+                  className="block w-full text-left py-2 px-3 rounded-lg text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-navy"
                 >
-                  <span>{item.label}</span>
-                  {item.isHighlight && <span className="text-[10px] bg-[#e6a417] text-[#072640] font-black px-1.5 py-0.5 rounded">CAD / DXF</span>}
+                  {item.label}
                 </SpaLink>
                 {item.hasDropdown && (
                   <div className="pl-4 py-1 space-y-1">
+                    <SpaLink
+                      to="/calculator-tr/"
+                      onNavigate={handleNav}
+                      className="w-full text-left py-2.5 px-3 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#072640] to-[#0b3d66] border border-[#e6a417]/35 flex items-center justify-between mb-1.5 shadow-sm"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5 text-[#e6a417]" />
+                        <span>Онлайн-расчет CAD (чертеж DXF)</span>
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#e6a417]" />
+                    </SpaLink>
                     {categories.map((cat) => (
                       <SpaLink
                         key={cat.slug}
