@@ -445,9 +445,9 @@ done
 
 sudo systemctl is-active --quiet {crm_service}
 
-# Re-apply saved SEO settings from CRM DB onto deployed SSG HTML / robots.txt / sitemap.xml
+# Re-apply saved SEO settings from CRM DB onto deployed SSG HTML / robots.txt / sitemap.xml and notify IndexNow
 if [ -f "{crm_root}/apply_seo_cli.py" ] && [ -d "{web_root}" ]; then
-  CRM_DATA_DIR=/var/lib/hubei-crm CRM_WEB_ROOT={web_root} "{crm_root}/.venv/bin/python" "{crm_root}/apply_seo_cli.py" || true
+  CRM_DATA_DIR=/var/lib/hubei-crm CRM_WEB_ROOT={web_root} "{crm_root}/.venv/bin/python" "{crm_root}/apply_seo_cli.py" --indexnow || true
 fi
 """
     run_remote(vps, cmd, timeout=300)

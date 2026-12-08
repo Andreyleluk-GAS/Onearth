@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, ShieldCheck, Factory, Settings, Truck, FileCheck2, Cpu, ZoomIn, Eye, X } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Factory, Settings, Truck, FileCheck2, Cpu, ZoomIn, Eye, X, Sparkles, Layers, Download } from 'lucide-react';
 import { TransformerCard } from '../components/TransformerCard';
 import { LossCalculatorWidget } from '../components/LossCalculatorWidget';
+import { SpaLink } from '../components/SpaLink';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackMetrikaGoal } from '../services/yandexMetrika';
 
@@ -44,26 +45,35 @@ export const HomePage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) => {
 
               {/* Hero CTAs */}
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/katalog')}
+                <SpaLink
+                  to="/katalog/"
+                  onNavigate={onNavigate}
                   className="bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] px-6 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                 >
                   {t.hero.ctaCatalog}
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </SpaLink>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/po-tz')}
-                  className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-6 py-3.5 rounded-xl font-bold text-sm transition-all cursor-pointer"
+                <SpaLink
+                  to="/calculator-tr/"
+                  onNavigate={onNavigate}
+                  className="bg-white/15 hover:bg-white/25 border border-[#e6a417]/60 text-white px-5 py-3.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 text-[#e6a417]" />
+                  <span>Онлайн-расчет и DXF/STEP</span>
+                </SpaLink>
+
+                <SpaLink
+                  to="/po-tz/"
+                  onNavigate={onNavigate}
+                  className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-5 py-3.5 rounded-xl font-bold text-sm transition-all cursor-pointer"
                 >
                   {t.hero.ctaCustom}
-                </button>
+                </SpaLink>
 
                 <a
                   href="mailto:info@hubeienergy.ru"
-                  className="text-xs text-slate-300 hover:text-white underline ml-2"
+                  className="text-xs text-slate-300 hover:text-white underline ml-1"
                 >
                   {t.hero.sendQuestionnaire}
                 </a>
@@ -228,13 +238,13 @@ export const HomePage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) => {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('/katalog')}
+            <SpaLink
+              to="/katalog/"
+              onNavigate={onNavigate}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0b3d66] hover:text-navy-light uppercase tracking-wider cursor-pointer"
             >
               {t.catalogShowcase.extendedCatalogBtn}
-            </button>
+            </SpaLink>
           </div>
 
           {/* Cards Grid */}
@@ -247,6 +257,57 @@ export const HomePage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) => {
                 onOpenQuoteModal={onOpenQuoteModal}
               />
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Dedicated Online Transformer Calculator & 3D/2D CAD Promo Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="bg-gradient-to-br from-[#072640] via-[#0b3d66] to-[#0d4a7a] rounded-3xl p-7 sm:p-10 text-white shadow-xl border border-[#e6a417]/40 relative overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="inline-flex items-center gap-2 bg-[#e6a417]/20 border border-[#e6a417]/40 text-[#e6a417] px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5" />
+                Бесплатная инженерная онлайн-САПР по ГОСТ 52719-2007 и ЕСКД
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight">
+                Онлайн-расчёт силовых трансформаторов 100–63 000 кВА и чертежи AutoCAD DXF / 3D STEP
+              </h2>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                Открытый инженерный онлайн-калькулятор для проектировщиков подстанций и энергетиков: мгновенный расчёт токов ВН/НН, потерь P₀ и Pкз, напряжения короткого замыкания uк%, массы меди, стали и масла, габаритов бака, радиаторов и катков ГОСТ 11677-85 — с выгрузкой габаритного чертежа ЕСКД в <strong>DXF</strong>, <strong>PDF</strong> и твёрдотельной 3D-модели <strong>STEP</strong>.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10 flex items-center gap-2.5">
+                  <Cpu className="w-4 h-4 text-[#e6a417] shrink-0" />
+                  <span>ТМГ, ТМН, ТДН, ТСЛ и нестандарт (1850, 3150, 7200 кВА)</span>
+                </div>
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10 flex items-center gap-2.5">
+                  <Layers className="w-4 h-4 text-[#e6a417] shrink-0" />
+                  <span>Классы 6 / 10 / 20 / 35 / 110 кВ, ПБВ и РПН</span>
+                </div>
+                <div className="bg-white/10 rounded-xl p-3 border border-white/10 flex items-center gap-2.5">
+                  <Download className="w-4 h-4 text-[#e6a417] shrink-0" />
+                  <span>Бесплатный экспорт DXF, PDF и 3D STEP</span>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <SpaLink
+                to="/calculator-tr/"
+                onNavigate={onNavigate}
+                className="w-full bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] px-6 py-4 rounded-xl font-black text-sm uppercase tracking-wider shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 text-center"
+              >
+                <span>Открыть онлайн-калькулятор</span>
+                <ArrowRight className="w-4 h-4" />
+              </SpaLink>
+              <SpaLink
+                to="/po-tz/"
+                onNavigate={onNavigate}
+                className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 px-5 py-3 rounded-xl font-bold text-xs text-center transition-colors"
+              >
+                Заполнить опросный лист (ТЗ) →
+              </SpaLink>
+            </div>
           </div>
         </div>
       </section>

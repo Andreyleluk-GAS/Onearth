@@ -27,6 +27,8 @@ export const CrmSeoTab: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [applying, setApplying] = useState<boolean>(false);
+  const [pingingIndexNow, setPingingIndexNow] = useState<boolean>(false);
+  const [indexNowLast, setIndexNowLast] = useState<string>('');
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const showNotice = (type: 'ok' | 'err', text: string) => {
@@ -41,6 +43,7 @@ export const CrmSeoTab: React.FC = () => {
       setGlobalCfg(data.global);
       setPages(data.pages);
       setSitemapPreview(data.sitemapPreview || '');
+      if (data.indexnowLastSubmit) setIndexNowLast(data.indexnowLastSubmit);
       const found = data.pages.find((p) => p.path === selectedPath) || data.pages[0] || null;
       if (found) {
         setSelectedPath(found.path);
@@ -122,6 +125,31 @@ export const CrmSeoTab: React.FC = () => {
     }
   };
 
+  const handleSubmitIndexNow = async () => {
+    setPingingIndexNow(true);
+    try {
+      const res = await crmApi.submitIndexNow();
+      const ya = res.engines?.yandex;
+      const bing = res.engines?.bing_indexnow;
+      if (res.ok) {
+        setIndexNowLast(res.submittedAt);
+        showNotice(
+          'ok',
+          `IndexNow: отправлено ${res.urlCount} URL! Яндекс HTTP ${ya?.status || 0}, Bing HTTP ${bing?.status || 0}.`
+        );
+      } else {
+        showNotice(
+          'err',
+          `IndexNow ошибка: Яндекс (${ya?.status}: ${ya?.detail}), Bing (${bing?.status}: ${bing?.detail})`
+        );
+      }
+    } catch (err: any) {
+      showNotice('err', err?.message || 'Ошибка отправки IndexNow');
+    } finally {
+      setPingingIndexNow(false);
+    }
+  };
+
   const titleLen = editPage?.title?.length || 0;
   const descLen = editPage?.description?.length || 0;
 
@@ -147,6 +175,17 @@ export const CrmSeoTab: React.FC = () => {
             className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4 text-[#0b3d66]" /> SEO-аудит
+          </button>
+
+          <button
+            type="button"
+            disabled={pingingIndexNow}
+            onClick={handleSubmitIndexNow}
+            title={indexNowLast ? `Последняя отправка IndexNow: ${indexNowLast.replace('T', ' ').slice(0, 16)} UTC` : 'Мгновенно уведомить Яндекс и Bing об обновлении всех страниц сайта'}
+            className="inline-flex items-center gap-1.5 bg-[#0b3d66] hover:bg-[#072640] disabled:opacity-60 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4 text-[#e6a417]" />
+            {pingingIndexNow ? 'Отправка...' : 'IndexNow (Яндекс / Bing)'}
           </button>
 
           <button

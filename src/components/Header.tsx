@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Mail, Menu, X, ChevronDown, ShieldCheck, Zap, ArrowRight, Sparkles } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { SpaLink } from './SpaLink';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackMetrikaGoal } from '../services/yandexMetrika';
 
@@ -30,10 +31,11 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
 
   const navItems = [
     { label: t.nav.home, path: '/' },
-    { label: t.nav.catalog, path: '/katalog', hasDropdown: true },
-    { label: t.nav.custom, path: '/po-tz' },
-    { label: t.nav.delivery, path: '/postavka' },
-    { label: t.nav.contacts, path: '/kontakty' },
+    { label: t.nav.catalog, path: '/katalog/', hasDropdown: true },
+    { label: 'Онлайн-расчет', path: '/calculator-tr/', isHighlight: true },
+    { label: t.nav.custom, path: '/po-tz/' },
+    { label: t.nav.delivery, path: '/postavka/' },
+    { label: t.nav.contacts, path: '/kontakty/' },
   ];
 
   return (
@@ -79,9 +81,9 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
       {/* Main Header Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <button
-          type="button"
-          onClick={() => handleNav('/')}
+        <SpaLink
+          to="/"
+          onNavigate={handleNav}
           className="text-left flex items-center gap-3.5 group cursor-pointer"
         >
           <img
@@ -97,15 +99,16 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
               FCA (Free Carrier) · Incoterms 2020
             </span>
           </div>
-        </button>
+        </SpaLink>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-6">
+        <nav aria-label="Основная навигация" className="hidden lg:flex items-center gap-5">
           {navItems.map((item) => {
+            const cleanItem = item.path.replace(/\/$/, '') || '/';
             const isActive =
-              item.path === '/'
+              cleanItem === '/'
                 ? currentPath === '/'
-                : currentPath.startsWith(item.path);
+                : currentPath.startsWith(cleanItem);
 
             if (item.hasDropdown) {
               return (
@@ -115,24 +118,24 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
                   onMouseEnter={() => setIsCatalogDropdownOpen(true)}
                   onMouseLeave={() => setIsCatalogDropdownOpen(false)}
                 >
-                  <button
-                    type="button"
-                    onClick={() => handleNav(item.path)}
+                  <SpaLink
+                    to={item.path}
+                    onNavigate={handleNav}
                     className={`inline-flex items-center gap-1 text-sm font-bold transition-colors py-1 ${
                       isActive ? 'text-[#0b3d66] border-b-2 border-[#0b3d66]' : 'text-slate-700 hover:text-[#0b3d66]'
                     }`}
                   >
                     {item.label}
                     <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition-transform" />
-                  </button>
+                  </SpaLink>
 
                   {/* Mega-Dropdown Menu */}
                   {isCatalogDropdownOpen && (
                     <div className="absolute top-full left-0 w-[470px] max-h-[82vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-surface-border p-3.5 pt-2.5 z-50 animate-fadeIn">
                       {/* Единая карточка перехода в Онлайн-расчет и САПР ЕСКД */}
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/calculator-tr')}
+                      <SpaLink
+                        to="/calculator-tr/"
+                        onNavigate={handleNav}
                         className="w-full mb-2.5 p-3 bg-gradient-to-r from-[#072640] via-[#0b3d66] to-[#072640] hover:from-[#0b3d66] hover:to-[#072640] rounded-xl text-white flex items-center justify-between gap-3 text-left shadow-md border border-[#e6a417]/35 group/cad cursor-pointer transition-all"
                       >
                         <div className="flex items-center gap-2.5">
@@ -148,17 +151,17 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
                           </div>
                         </div>
                         <ArrowRight className="w-4 h-4 text-[#e6a417] group-hover/cad:translate-x-1 transition-transform shrink-0" />
-                      </button>
+                      </SpaLink>
 
                       <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2.5 py-1.5 border-b border-slate-100 mb-1">
                         {t.nav.catalogDropdownHeader}
                       </div>
                       <div className="space-y-0.5">
                         {categories.map((cat) => (
-                          <button
+                          <SpaLink
                             key={cat.slug}
-                            type="button"
-                            onClick={() => handleNav(`/katalog/${cat.slug}`)}
+                            to={`/katalog/${cat.slug}/`}
+                            onNavigate={handleNav}
                             className="w-full text-left px-3 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-800 hover:text-[#0b3d66] transition-colors flex items-center justify-between group/item"
                           >
                             <span className="truncate text-slate-700 group-hover/item:text-[#0b3d66]">
@@ -167,17 +170,17 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
                             <span className="text-[10px] bg-slate-100 text-slate-600 group-hover/item:bg-blue-50 group-hover/item:text-[#0b3d66] px-2 py-0.5 rounded font-mono font-bold shrink-0 whitespace-nowrap ml-3">
                               {cat.voltageClass}&nbsp;kV
                             </span>
-                          </button>
+                          </SpaLink>
                         ))}
                       </div>
                       <div className="mt-2.5 pt-2 border-t border-slate-100">
-                        <button
-                          type="button"
-                          onClick={() => handleNav('/katalog')}
-                          className="w-full text-center text-xs font-bold text-[#0b3d66] hover:underline py-1"
+                        <SpaLink
+                          to="/katalog/"
+                          onNavigate={handleNav}
+                          className="block w-full text-center text-xs font-bold text-[#0b3d66] hover:underline py-1"
                         >
                           {t.nav.viewAllCatalog}
-                        </button>
+                        </SpaLink>
                       </div>
                     </div>
                   )}
@@ -185,11 +188,32 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
               );
             }
 
+            if (item.isHighlight) {
+              return (
+                <SpaLink
+                  key={item.path}
+                  to={item.path}
+                  onNavigate={handleNav}
+                  className={`inline-flex items-center gap-1.5 text-sm font-bold px-2.5 py-1 rounded-lg transition-all ${
+                    isActive
+                      ? 'bg-[#0b3d66] text-white shadow-sm'
+                      : 'bg-amber-50 text-[#0b3d66] border border-[#e6a417]/50 hover:bg-[#0b3d66] hover:text-white'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#e6a417]" />
+                  <span>{item.label}</span>
+                  <span className="text-[9px] bg-[#e6a417] text-[#072640] font-black px-1 py-0.5 rounded uppercase leading-none">
+                    CAD
+                  </span>
+                </SpaLink>
+              );
+            }
+
             return (
-              <button
+              <SpaLink
                 key={item.path}
-                type="button"
-                onClick={() => handleNav(item.path)}
+                to={item.path}
+                onNavigate={handleNav}
                 className={`text-sm font-bold transition-colors py-1 ${
                   isActive
                     ? 'text-[#0b3d66] border-b-2 border-[#0b3d66]'
@@ -197,7 +221,7 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
                 }`}
               >
                 {item.label}
-              </button>
+              </SpaLink>
             );
           })}
         </nav>
@@ -238,35 +262,29 @@ export const Header: React.FC<Props> = ({ currentPath, onNavigate, onOpenQuoteMo
           <div className="space-y-1 pt-1">
             {navItems.map((item) => (
               <div key={item.path}>
-                <button
-                  type="button"
-                  onClick={() => handleNav(item.path)}
-                  className="w-full text-left py-2 px-3 rounded-lg text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-navy"
+                <SpaLink
+                  to={item.path}
+                  onNavigate={handleNav}
+                  className={`block w-full text-left py-2 px-3 rounded-lg text-sm font-bold ${
+                    item.isHighlight
+                      ? 'bg-gradient-to-r from-[#072640] to-[#0b3d66] text-white border border-[#e6a417]/35 flex items-center justify-between'
+                      : 'text-slate-800 hover:bg-slate-50 hover:text-navy'
+                  }`}
                 >
-                  {item.label}
-                </button>
+                  <span>{item.label}</span>
+                  {item.isHighlight && <span className="text-[10px] bg-[#e6a417] text-[#072640] font-black px-1.5 py-0.5 rounded">CAD / DXF</span>}
+                </SpaLink>
                 {item.hasDropdown && (
                   <div className="pl-4 py-1 space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => handleNav('/calculator-tr')}
-                      className="w-full text-left py-2.5 px-3 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-[#072640] to-[#0b3d66] border border-[#e6a417]/35 flex items-center justify-between mb-1.5 shadow-sm"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Sparkles className="w-3.5 h-3.5 text-[#e6a417]" />
-                        <span>Онлайн-расчет CAD (чертеж DXF)</span>
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#e6a417]" />
-                    </button>
                     {categories.map((cat) => (
-                      <button
+                      <SpaLink
                         key={cat.slug}
-                        type="button"
-                        onClick={() => handleNav(`/katalog/${cat.slug}`)}
-                        className="w-full text-left py-1.5 px-3 rounded-md text-xs text-slate-600 hover:text-navy hover:bg-slate-50"
+                        to={`/katalog/${cat.slug}/`}
+                        onNavigate={handleNav}
+                        className="block w-full text-left py-1.5 px-3 rounded-md text-xs text-slate-600 hover:text-navy hover:bg-slate-50"
                       >
                         • {cat.shortTitle}
-                      </button>
+                      </SpaLink>
                     ))}
                   </div>
                 )}

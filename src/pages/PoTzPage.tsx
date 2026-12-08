@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Cpu, Sliders, ShieldCheck, FileText, Send, Copy, CheckSquare, Zap, Layers, Activity, Truck, Settings, CheckCircle } from 'lucide-react';
+import { Cpu, Sliders, ShieldCheck, FileText, Send, Copy, CheckSquare, Zap, Layers, Activity, Truck, Settings, CheckCircle, Sparkles, ArrowRight } from 'lucide-react';
+import { SpaLink } from '../components/SpaLink';
 import { useLanguage } from '../i18n/LanguageContext';
 import { crmService } from '../services/crmService';
 import { trackMetrikaGoal } from '../services/yandexMetrika';
@@ -9,7 +10,7 @@ interface Props {
   onOpenQuoteModal: (categorySlug?: string) => void;
 }
 
-export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
+export const PoTzPage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) => {
   const { t, language } = useLanguage();
 
   // 14 Core Technical Parameters (Task-2)
@@ -288,6 +289,17 @@ export const PoTzPage: React.FC<Props> = ({ onOpenQuoteModal }) => {
             <p className="text-sm sm:text-base text-slate-200 mt-3 leading-relaxed">
               {t.poTz.desc}
             </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <SpaLink
+                to="/calculator-tr/"
+                onNavigate={onNavigate}
+                className="inline-flex items-center gap-2 bg-[#e6a417] hover:bg-[#d2930f] text-[#072640] px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-md transition-colors"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Сначала рассчитать габариты и скачать DXF/STEP</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </SpaLink>
+            </div>
           </div>
         </div>
       </section>

@@ -5,7 +5,9 @@ User-agent: Yandex
 Disallow: /*?*
 Disallow: /*utm_*
 Disallow: /crm/
+Disallow: /crm
 Disallow: /admin/
+Disallow: /admin
 Allow: /
 Allow: /katalog/
 Allow: /calculator-tr/
@@ -13,13 +15,16 @@ Allow: /po-tz/
 Allow: /postavka/
 Allow: /kontakty/
 Allow: /politika-konfidencialnosti/
+Allow: /llms.txt
 Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&_openstat
 Host: https://hubeienergy.ru
 
 User-agent: Googlebot
 Disallow: /*?*
 Disallow: /crm/
+Disallow: /crm
 Disallow: /admin/
+Disallow: /admin
 Allow: /
 Allow: /katalog/
 Allow: /calculator-tr/
@@ -27,10 +32,28 @@ Allow: /po-tz/
 Allow: /postavka/
 Allow: /kontakty/
 Allow: /politika-konfidencialnosti/
+Allow: /llms.txt
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /crm/
+Disallow: /admin/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /crm/
+Disallow: /admin/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /crm/
+Disallow: /admin/
 
 User-agent: *
 Disallow: /*?*
 Disallow: /crm/
+Disallow: /crm
 Disallow: /admin/
+Disallow: /admin
 Allow: /
 Sitemap: https://hubeienergy.ru/sitemap.xml

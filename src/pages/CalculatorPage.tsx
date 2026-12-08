@@ -25,7 +25,35 @@ import { TransformerSpecificationTable } from '../components/calculator/Transfor
 import { TransformerCostCard } from '../components/calculator/TransformerCostCard';
 import { TransformerNormativeInspector } from '../components/calculator/TransformerNormativeInspector';
 import { TransformerEngineeringReportModal } from '../components/calculator/TransformerEngineeringReportModal';
+import { SpaLink } from '../components/SpaLink';
 import { trackMetrikaGoal } from '../services/yandexMetrika';
+
+const POPULAR_MODELS_PRESETS: Array<{
+  model: string;
+  type: 'oil' | 'dry';
+  powerKva: number;
+  hv: number;
+  lv: number;
+  vector: string;
+  p0Kw: string;
+  pkKw: string;
+  ukPct: string;
+  massKg: string;
+  dimsMm: string;
+  cooling: 'ONAN' | 'ONAF';
+}> = [
+  { model: 'ТМГ-630/10/0,4', type: 'oil', powerKva: 630, hv: 10, lv: 0.4, vector: 'Dyn11', p0Kw: '1,20', pkKw: '7,60', ukPct: '5,5%', massKg: '2 150', dimsMm: '1580×980×1750', cooling: 'ONAN' },
+  { model: 'ТМГ-1000/10/0,4', type: 'oil', powerKva: 1000, hv: 10, lv: 0.4, vector: 'Dyn11', p0Kw: '1,65', pkKw: '10,8', ukPct: '5,5%', massKg: '2 980', dimsMm: '1750×1120×1920', cooling: 'ONAN' },
+  { model: 'ТМГ-1600/10/0,4', type: 'oil', powerKva: 1600, hv: 10, lv: 0.4, vector: 'Dyn11', p0Kw: '2,35', pkKw: '16,5', ukPct: '6,0%', massKg: '4 150', dimsMm: '1980×1260×2150', cooling: 'ONAN' },
+  { model: 'ТМН-2500/35/10,5', type: 'oil', powerKva: 2500, hv: 35, lv: 10.5, vector: 'YNd11', p0Kw: '4,20', pkKw: '23,5', ukPct: '6,5%', massKg: '7 900', dimsMm: '2750×1950×2950', cooling: 'ONAN' },
+  { model: 'ТМН-6300/35/10,5', type: 'oil', powerKva: 6300, hv: 35, lv: 10.5, vector: 'YNd11', p0Kw: '8,20', pkKw: '46,5', ukPct: '7,5%', massKg: '15 400', dimsMm: '3550×2450×3450', cooling: 'ONAN' },
+  { model: 'ТДН-10000/35/10,5', type: 'oil', powerKva: 10000, hv: 35, lv: 10.5, vector: 'YNd11', p0Kw: '11,5', pkKw: '62,0', ukPct: '7,5%', massKg: '21 800', dimsMm: '4100×2850×3850', cooling: 'ONAF' },
+  { model: 'ТДН-16000/110/10,5', type: 'oil', powerKva: 16000, hv: 110, lv: 10.5, vector: 'YNd11', p0Kw: '18,5', pkKw: '85,0', ukPct: '10,5%', massKg: '36 500', dimsMm: '5200×3600×4950', cooling: 'ONAF' },
+  { model: 'ТДН-25000/110/10,5', type: 'oil', powerKva: 25000, hv: 110, lv: 10.5, vector: 'YNd11', p0Kw: '26,0', pkKw: '120,0', ukPct: '10,5%', massKg: '48 000', dimsMm: '5800×4100×5350', cooling: 'ONAF' },
+  { model: 'ТСЛ-1000/10/0,4 (Сухой)', type: 'dry', powerKva: 1000, hv: 10, lv: 0.4, vector: 'Dyn11', p0Kw: '1,95', pkKw: '9,80', ukPct: '6,0%', massKg: '2 650', dimsMm: '1650×1020×1820', cooling: 'ONAN' },
+  { model: 'ТСЛ-1600/10/0,4 (Сухой)', type: 'dry', powerKva: 1600, hv: 10, lv: 0.4, vector: 'Dyn11', p0Kw: '2,65', pkKw: '13,5', ukPct: '6,0%', massKg: '3 780', dimsMm: '1880×1150×2050', cooling: 'ONAN' },
+  { model: 'ТСЛ-2500/10/0,4 (Сухой)', type: 'dry', powerKva: 2500, hv: 10, lv: 0.4, vector: 'Dyn11', p0Kw: '3,90', pkKw: '19,8', ukPct: '6,0%', massKg: '5 450', dimsMm: '2150×1280×2280', cooling: 'ONAN' },
+];
 
 interface Props {
   onNavigate: (path: string) => void;
@@ -77,17 +105,17 @@ export const CalculatorPage: React.FC<Props> = ({
     <div className="min-h-screen bg-slate-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Хлебные крошки */}
-        <nav className="flex items-center gap-2 text-xs text-slate-500">
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
+        <nav aria-label="Хлебные крошки" className="flex items-center gap-2 text-xs text-slate-500">
+          <SpaLink
+            to="/"
+            onNavigate={onNavigate}
             className="hover:text-[#0b3d66] transition-colors cursor-pointer"
           >
             Главная
-          </button>
+          </SpaLink>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="text-slate-800 font-semibold">
-            Инженерный онлайн-расчет и чертежи
+            Онлайн-расчет силовых трансформаторов и чертежи ЕСКД
           </span>
         </nav>
 
@@ -263,7 +291,7 @@ export const CalculatorPage: React.FC<Props> = ({
                   <strong>Медные обмотки (Cu)</strong>: удельная электропроводность выше, плотность тока в обмотках выше (до 2.5–3.2 А/мм²), что позволяет уменьшить диаметр катушек, объем бака и массу трансформаторного масла на 18–25%.
                 </li>
                 <li>
-                  <strong>Алюминиевые обмотки (Al)</strong>: первоначальная стоимость агрегата ниже на 15–22%, однако за счет большего сечения проводника габариты бака и потери короткого замыкания ($P_k$) возрастают на 12–15%.
+                  <strong>Алюминиевые обмотки (Al)</strong>: первоначальная стоимость агрегата ниже на 15–22%, однако за счет большего сечения проводника габариты бака и потери короткого замыкания (Pк) возрастают на 12–15%.
                 </li>
               </ul>
               <p>
@@ -274,49 +302,179 @@ export const CalculatorPage: React.FC<Props> = ({
 
           <div className="h-px bg-slate-200" />
 
+          {/* Справочная таблица типовых моделей с загрузкой в расчёт в 1 клик */}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">
+                  Типовые модели силовых трансформаторов (ГОСТ 52719-2007) — быстрая загрузка в расчёт
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Нажмите «Загрузить в САПР», чтобы мгновенно построить чертёж DXF / 3D STEP и проверить точные параметры
+                </p>
+              </div>
+              <SpaLink
+                to="/katalog/"
+                onNavigate={onNavigate}
+                className="text-xs font-bold text-[#0b3d66] hover:underline"
+              >
+                Перейти в полный каталог 10–35 кВ →
+              </SpaLink>
+            </div>
+
+            <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold border-b border-slate-200">
+                  <tr>
+                    <th className="py-2.5 px-3">Модель</th>
+                    <th className="py-2.5 px-3">Напряжение, кВ</th>
+                    <th className="py-2.5 px-3">Схема</th>
+                    <th className="py-2.5 px-3">P₀ / Pк, кВт</th>
+                    <th className="py-2.5 px-3">uк%</th>
+                    <th className="py-2.5 px-3">Габариты L×B×H, мм</th>
+                    <th className="py-2.5 px-3">Масса, кг</th>
+                    <th className="py-2.5 px-3 text-right">Действие</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {POPULAR_MODELS_PRESETS.map((m) => (
+                    <tr key={m.model} className="hover:bg-blue-50/40 transition-colors">
+                      <td className="py-2.5 px-3 font-bold text-[#0b3d66] whitespace-nowrap">{m.model}</td>
+                      <td className="py-2.5 px-3 font-mono">{m.hv} / {m.lv}</td>
+                      <td className="py-2.5 px-3 font-mono">{m.vector}</td>
+                      <td className="py-2.5 px-3 font-mono">{m.p0Kw} / {m.pkKw}</td>
+                      <td className="py-2.5 px-3 font-mono">{m.ukPct}</td>
+                      <td className="py-2.5 px-3 font-mono text-slate-600">{m.dimsMm}</td>
+                      <td className="py-2.5 px-3 font-mono">{m.massKg}</td>
+                      <td className="py-2.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInput((prev) => ({
+                              ...prev,
+                              type: m.type,
+                              powerKva: m.powerKva,
+                              voltageHvKv: m.hv,
+                              voltageLvKv: m.lv,
+                              oilCoolingType: m.cooling,
+                              vectorGroup: m.vector as any,
+                              projectName: m.model,
+                            }));
+                            window.scrollTo({ top: 180, behavior: 'smooth' });
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#0b3d66] hover:bg-[#072640] text-white font-bold text-[11px] cursor-pointer whitespace-nowrap"
+                        >
+                          Загрузить в САПР
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="h-px bg-slate-200" />
+
           {/* Блок часто задаваемых вопросов (FAQ) */}
           <div className="space-y-4">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-[#e6a417]" />
-              Часто задаваемые вопросы по проектированию и чертежам
+              Часто задаваемые вопросы по онлайн-расчёту и чертежам ЕСКД
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="font-bold text-slate-900 block">
-                  Как открыть скачанный файл чертежа .DXF?
+                  Бесплатен ли онлайн-калькулятор и скачивание чертежей DXF / STEP?
                 </span>
                 <p className="text-slate-600 leading-relaxed">
-                  Файл генерируется в формате AutoCAD Release 12 (ASCII DXF). Он открывается напрямую без конвертации в любых версиях AutoCAD, nanoCAD, Компас-3D, BricsCAD и FreeCAD. Слои разделены на TANK, RADIATORS, BUSHINGS, DIMENSIONS, что позволяет легко скопировать контур в ваш проект подстанции.
+                  Да, инженерный онлайн-калькулятор силовых трансформаторов полностью открыт без регистрации: вы можете бесплатно рассчитывать любые мощности от 100 до 63 000 кВА и скачивать габаритные чертежи AutoCAD DXF, PDF и 3D-модели STEP (AP214).
                 </p>
               </div>
 
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="font-bold text-slate-900 block">
-                  Насколько точен предварительный расчет массы и габаритов?
+                  Как открыть скачанный файл чертежа .DXF и 3D-модель .STEP?
                 </span>
                 <p className="text-slate-600 leading-relaxed">
-                  Математическая модель откалибрована по заводским базам данных Hubei Onearth и типовым проектам ГОСТ. Погрешность по габаритным размерам и массе активной части не превышает 3–5%, что полностью достаточно для этапа «Проект» (стадия П) и компоновки ячеек РП/КТП.
+                  2D-чертёж генерируется в формате AutoCAD DXF с разделением по слоям (TANK, RADIATORS, BUSHINGS, DIMENSIONS) и открывается в AutoCAD, nanoCAD, КОМПАС-3D и BricsCAD. 3D-модель STEP (ISO 10303-21 AP214) строится на ядре Open CASCADE и импортируется в КОМПАС-3D, SolidWorks, Inventor и Revit.
                 </p>
               </div>
 
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="font-bold text-slate-900 block">
-                  Можно ли заказать трансформатор с переключателем РПН (Huaming / MR)?
+                  Насколько точен предварительный расчёт массы, потерь и габаритов?
                 </span>
                 <p className="text-slate-600 leading-relaxed">
-                  Да, для классов 35 и 110 кВ мы устанавливаем моторные приводы и вакуумные переключатели РПН производства Huaming (Китай) или Maschinenfabrik Reinhausen (MR, Германия) с диапазоном регулирования ±4х2,5% или ±6х1,5%.
+                  Математическая модель откалибрована по заводским базам данных Hubei Onearth и требованиям ГОСТ Р 52719-2007, ГОСТ 11677-85 и МЭК 60076. Погрешность по габаритным размерам и массе не превышает 3–5%, чего достаточно для стадии «Проект» (П), компоновки КТП/БКТП и расчёта фундаментов.
                 </p>
               </div>
 
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="font-bold text-slate-900 block">
-                  Каков срок поставки и условия оплаты?
+                  Поддерживается ли расчёт нестандартных мощностей (1850, 3150, 7200 кВА)?
                 </span>
                 <p className="text-slate-600 leading-relaxed">
-                  Срок производства составляет от 45 до 75 календарных дней в зависимости от мощности. Поставка на базисе FCA Маньчжурия с полным пакетом документов (протоколы FAT-испытаний, паспорт изделия на русском языке, сертификаты ТР ТС 004/2011 и 020/2011).
+                  Да. Вы можете ввести любую произвольную мощность от 100 до 63 000 кВА и нестандартные классы напряжения — система пересчитает магнитопровод, обмотки (Cu/Al), радиаторы охлаждения, катки ГОСТ 11677 и построит уникальный чертёж без привязки к шаблонным заготовкам.
                 </p>
               </div>
+
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+                <span className="font-bold text-slate-900 block">
+                  Можно ли рассчитать и заказать трансформатор с РПН (Huaming / MR) или ПБВ?
+                </span>
+                <p className="text-slate-600 leading-relaxed">
+                  Да, калькулятор учитывает исполнение с ПБВ (±2×2,5%) и РПН под нагрузкой (Huaming или Maschinenfabrik Reinhausen ±4×2,5% / ±6×1,5% / ±9×1,78%), автоматически корректируя габариты бака, расширителя и массу масла.
+                </p>
+              </div>
+
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+                <span className="font-bold text-slate-900 block">
+                  Рассчитывает ли система системы охлаждения ONAN (М) и ONAF (Д)?
+                </span>
+                <p className="text-slate-600 leading-relaxed">
+                  Да, для масляных трансформаторов рассчитывается тепловой баланс, число панельных радиаторов и принудительное дутьё вентиляторами (ONAF / Д) с резервированием N+1, а для сухих трансформаторов ТСЛ — естественное (AN) и принудительное (AF) охлаждение.
+                </p>
+              </div>
+
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+                <span className="font-bold text-slate-900 block">
+                  Какие нормативные стандарты РФ и ЕСКД проверяются при расчёте?
+                </span>
+                <p className="text-slate-600 leading-relaxed">
+                  Встроенный нормативный инспектор проверяет соответствие ГОСТ Р 52719-2007, ГОСТ 11677-85 (колея и катки), ГОСТ 30830-2002 (МЭК 60076-1), ГОСТ 1516.3-96, ГОСТ 10693-81 (вводы), ПУЭ 7 и оформляет лист по ЕСКД ГОСТ 2.104 / ГОСТ 2.301.
+                </p>
+              </div>
+
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+                <span className="font-bold text-slate-900 block">
+                  Каков срок поставки рассчитанного трансформатора из Китая (FCA)?
+                </span>
+                <p className="text-slate-600 leading-relaxed">
+                  Срок заводского производства — от 45 до 75 дней. Поставка на базисе FCA Маньчжурия (Инкотермс 2020) с протоколами приёмо-сдаточных испытаний FAT, паспортом на русском языке и сертификатами ТР ТС 004/2011 и 020/2011.
+                </p>
+              </div>
+            </div>
+
+            {/* Перелинковка на ключевые разделы */}
+            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-slate-500 font-bold mr-1">Смотрите также:</span>
+              <SpaLink to="/katalog/maslyanye-35kv/" onNavigate={onNavigate} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-[#0b3d66] font-semibold">
+                Масляные трансформаторы 35 кВ (РПН)
+              </SpaLink>
+              <SpaLink to="/katalog/suhie-litaya-10kv/" onNavigate={onNavigate} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-[#0b3d66] font-semibold">
+                Сухие литые трансформаторы 10 кВ
+              </SpaLink>
+              <SpaLink to="/katalog/suhie-litaya-10kv-pp/" onNavigate={onNavigate} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-[#0b3d66] font-semibold">
+                Энергоэффективные ECO (пониж. потери)
+              </SpaLink>
+              <SpaLink to="/po-tz/" onNavigate={onNavigate} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-[#0b3d66] font-semibold">
+                Изготовление по ТЗ и опросному листу
+              </SpaLink>
+              <SpaLink to="/postavka/" onNavigate={onNavigate} className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-[#0b3d66] font-semibold">
+                Условия поставки FCA Маньчжурия
+              </SpaLink>
             </div>
           </div>
         </div>

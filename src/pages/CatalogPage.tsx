@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TransformerCard } from '../components/TransformerCard';
+import { SpaLink } from '../components/SpaLink';
 import { Filter, Zap, SlidersHorizontal, RefreshCw, Cpu, Flame, Layers, ArrowRight, Sparkles } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { TransformerCategory } from '../types/transformer';
@@ -98,14 +99,14 @@ export const CatalogPage: React.FC<Props> = ({ onNavigate, onOpenQuoteModal }) =
               <p className="text-xs text-slate-200 mb-4 leading-relaxed">
                 Инженерный онлайн-расчет габаритов, теплосъема радиаторов и выгрузка чертежа в DXF для AutoCAD / nanoCAD по ЕСКД за 2 секунды.
               </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('/calculator-tr')}
+              <SpaLink
+                to="/calculator-tr/"
+                onNavigate={onNavigate}
                 className="w-full px-5 py-2.5 bg-[#e6a417] hover:bg-[#d49512] text-[#072640] font-black rounded-xl text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Перейти в Онлайн-расчет CAD</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </SpaLink>
             </div>
           </div>
         </div>

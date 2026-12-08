@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { SpaLink } from './components/SpaLink';
 import { RequestQuoteModal } from './components/RequestQuoteModal';
 import { CrmLoginModal } from './components/CrmLoginModal';
 import { HomePage } from './pages/HomePage';
@@ -17,7 +18,7 @@ import { crmService } from './services/crmService';
 import { crmApi } from './services/crmApi';
 import { trackMetrikaHit } from './services/yandexMetrika';
 import { useLanguage } from './i18n/LanguageContext';
-import { Grid, FileText, Truck, Phone, Zap } from 'lucide-react';
+import { Grid, FileText, Phone, Zap, Sparkles } from 'lucide-react';
 
 const BASE = (import.meta.env?.BASE_URL || '/').replace(/\/$/, '');
 
@@ -94,7 +95,18 @@ export const App: React.FC = () => {
   const navigate = (path: string) => {
     const isGhPagesSubpath = typeof window !== 'undefined' && window.location.pathname.startsWith('/Onearth');
     const prefix = isGhPagesSubpath ? '/Onearth' : (BASE || '');
-    const targetRelative = path.startsWith('/') ? path : `/${path}`;
+    let targetRelative = path.startsWith('/') ? path : `/${path}`;
+    if (
+      targetRelative !== '/' &&
+      !targetRelative.startsWith('/crm') &&
+      !targetRelative.startsWith('/admin') &&
+      !targetRelative.endsWith('/') &&
+      !targetRelative.includes('?') &&
+      !targetRelative.includes('#') &&
+      !/\.[a-z0-9]+$/i.test(targetRelative)
+    ) {
+      targetRelative += '/';
+    }
     const targetFull = `${prefix}${targetRelative}`;
     setCurrentPath(normalizePath(targetRelative));
     if (typeof window !== 'undefined') {
@@ -288,38 +300,38 @@ export const App: React.FC = () => {
 
       {/* Sticky Mobile Floating Bottom Action Bar */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-surface-border px-2 py-1.5 shadow-2xl flex items-center justify-between gap-1">
-        <button
-          type="button"
-          onClick={() => navigate('/katalog')}
+        <SpaLink
+          to="/katalog/"
+          onNavigate={navigate}
           className={`flex-1 py-1 flex flex-col items-center text-[10px] font-bold ${
             currentPath.includes('katalog') ? 'text-[#0b3d66]' : 'text-slate-600'
           }`}
         >
           <Grid className="w-4 h-4 mb-0.5" />
           {t.mobileBar.catalog}
-        </button>
+        </SpaLink>
 
-        <button
-          type="button"
-          onClick={() => navigate('/po-tz')}
+        <SpaLink
+          to="/calculator-tr/"
+          onNavigate={navigate}
+          className={`flex-1 py-1 flex flex-col items-center text-[10px] font-bold ${
+            currentPath.includes('calculator-tr') ? 'text-[#0b3d66]' : 'text-slate-600'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 mb-0.5 text-[#e6a417]" />
+          САПР
+        </SpaLink>
+
+        <SpaLink
+          to="/po-tz/"
+          onNavigate={navigate}
           className={`flex-1 py-1 flex flex-col items-center text-[10px] font-bold ${
             currentPath.includes('po-tz') ? 'text-[#0b3d66]' : 'text-slate-600'
           }`}
         >
           <FileText className="w-4 h-4 mb-0.5" />
           {t.mobileBar.custom}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate('/postavka')}
-          className={`flex-1 py-1 flex flex-col items-center text-[10px] font-bold ${
-            currentPath.includes('postavka') ? 'text-[#0b3d66]' : 'text-slate-600'
-          }`}
-        >
-          <Truck className="w-4 h-4 mb-0.5" />
-          {t.mobileBar.fca}
-        </button>
+        </SpaLink>
 
         <a
           href="tel:+73432269889"

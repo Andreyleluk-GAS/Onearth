@@ -841,7 +841,13 @@ export const crmApi = {
 
   // --- SEO ---
   getSeo() {
-    return authFetch<{ global: SeoGlobalConfig; pages: SeoPageConfig[]; sitemapPreview: string }>('/api/crm/seo');
+    return authFetch<{
+      global: SeoGlobalConfig;
+      pages: SeoPageConfig[];
+      sitemapPreview: string;
+      indexnowKey?: string;
+      indexnowLastSubmit?: string;
+    }>('/api/crm/seo');
   },
 
   updateSeoGlobal(data: Omit<SeoGlobalConfig, 'id' | 'updated_at' | 'last_applied_at'>) {
@@ -867,6 +873,16 @@ export const crmApi = {
 
   runSeoAudit() {
     return authFetch<SeoAuditResult>('/api/crm/seo/audit');
+  },
+
+  submitIndexNow() {
+    return authFetch<{
+      ok: boolean;
+      submittedAt: string;
+      urlCount: number;
+      keyLocation: string;
+      engines: Record<string, { ok: boolean; status: number; detail: string }>;
+    }>('/api/crm/seo/indexnow', { method: 'POST' });
   },
 
   // --- Settings ---

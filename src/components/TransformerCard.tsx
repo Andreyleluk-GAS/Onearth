@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Zap, CheckCircle2, ShieldCheck, Award } from 'lucide-react';
 import { TransformerCategory } from '../types/transformer';
 import { useLanguage } from '../i18n/LanguageContext';
+import { SpaLink } from './SpaLink';
 
 interface Props {
   category: TransformerCategory;
@@ -97,15 +98,15 @@ export const TransformerCard: React.FC<Props> = ({
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
           {/* Compact Product Title */}
-          <button
-            type="button"
-            onClick={() => onNavigate(`/katalog/${category.slug}`)}
-            className="text-left w-full group/title"
+          <SpaLink
+            to={`/katalog/${category.slug}/`}
+            onNavigate={onNavigate}
+            className="block text-left w-full group/title"
           >
             <h3 className="text-base font-black text-navy group-hover/title:text-navy-light transition-colors line-clamp-2 leading-snug">
               {category.compactTitle || category.title}
             </h3>
-          </button>
+          </SpaLink>
 
           <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
             {category.description}
@@ -176,14 +177,14 @@ export const TransformerCard: React.FC<Props> = ({
 
         {/* Card CTA Actions */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate(`/katalog/${category.slug}`)}
+          <SpaLink
+            to={`/katalog/${category.slug}/`}
+            onNavigate={onNavigate}
             className="flex-1 inline-flex items-center justify-center gap-1 bg-[#0b3d66] hover:bg-navy-dark text-white py-2 px-3 rounded-xl font-bold text-xs transition-colors cursor-pointer"
           >
             {t.catalogShowcase.detailsBtn}
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </SpaLink>
 
           <button
             type="button"

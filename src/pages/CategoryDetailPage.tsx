@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { TransformerCategory } from '../types/transformer';
 import { TechnicalLossChart } from '../components/TechnicalLossChart';
-import { CheckCircle2, ChevronRight, Zap, Mail, Sliders, BookOpen, ShieldCheck, Factory } from 'lucide-react';
+import { SpaLink } from '../components/SpaLink';
+import { CheckCircle2, ChevronRight, Zap, Mail, Sliders, BookOpen, ShieldCheck, Factory, Sparkles, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface Props {
@@ -113,13 +114,13 @@ export const CategoryDetailPage: React.FC<Props> = ({
       {/* Breadcrumb Navigation */}
       <div className="bg-slate-100 border-b border-surface-border py-2.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 text-xs text-slate-500">
-          <button type="button" onClick={() => onNavigate('/')} className="hover:text-navy cursor-pointer">
+          <SpaLink to="/" onNavigate={onNavigate} className="hover:text-navy cursor-pointer">
             {t.categoryDetail.breadcrumbHome}
-          </button>
+          </SpaLink>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <button type="button" onClick={() => onNavigate('/katalog')} className="hover:text-navy cursor-pointer">
+          <SpaLink to="/katalog/" onNavigate={onNavigate} className="hover:text-navy cursor-pointer">
             {t.categoryDetail.breadcrumbCatalog}
-          </button>
+          </SpaLink>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="text-navy font-bold truncate">{category.shortTitle}</span>
         </div>
@@ -192,6 +193,16 @@ export const CategoryDetailPage: React.FC<Props> = ({
                 <Zap className="w-4 h-4 text-[#e6a417]" />
                 {t.categoryDetail.getQuoteBtn}
               </button>
+
+              <SpaLink
+                to="/calculator-tr/"
+                onNavigate={onNavigate}
+                className="bg-blue-50 hover:bg-blue-100 text-[#0b3d66] border border-[#0b3d66]/25 px-5 py-3 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-[#e6a417]" />
+                <span>Онлайн-расчёт и чертёж DXF/STEP</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </SpaLink>
 
               <a
                 href="mailto:info@hubeienergy.ru"

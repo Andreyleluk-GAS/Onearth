@@ -2,6 +2,7 @@ import React from 'react';
 import { Phone, Mail, MapPin, ShieldCheck, ArrowUpRight, Settings } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackMetrikaGoal } from '../services/yandexMetrika';
+import { SpaLink } from './SpaLink';
 
 interface Props {
   onNavigate: (path: string) => void;
@@ -43,16 +44,16 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenQuoteModal, onOpenCr
             <ul className="space-y-1.5 text-xs text-slate-300">
               {categories.map((cat) => (
                 <li key={cat.slug}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(`/katalog/${cat.slug}`)}
+                  <SpaLink
+                    to={`/katalog/${cat.slug}/`}
+                    onNavigate={onNavigate}
                     className="hover:text-white transition-colors text-left flex items-center justify-between w-full group py-0.5"
                   >
                     <span className="group-hover:translate-x-0.5 transition-transform">
                       {cat.shortTitle}
                     </span>
                     <ArrowUpRight className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </button>
+                  </SpaLink>
                 </li>
               ))}
             </ul>
@@ -65,59 +66,59 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenQuoteModal, onOpenCr
             </h4>
             <ul className="space-y-2 text-xs text-slate-300">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/katalog')}
+                <SpaLink
+                  to="/katalog/"
+                  onNavigate={onNavigate}
                   className="hover:text-white transition-colors"
                 >
                   {t.nav.catalog}
-                </button>
+                </SpaLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/calculator-tr')}
+                <SpaLink
+                  to="/calculator-tr/"
+                  onNavigate={onNavigate}
                   className="hover:text-[#e6a417] text-amber-300 font-semibold transition-colors flex items-center gap-1.5"
                 >
-                  <span>Онлайн-расчет и DXF</span>
+                  <span>Онлайн-расчет трансформаторов и DXF/STEP</span>
                   <span className="text-[9px] bg-amber-500 text-slate-900 font-black px-1.5 py-0.5 rounded">CAD</span>
-                </button>
+                </SpaLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/po-tz')}
+                <SpaLink
+                  to="/po-tz/"
+                  onNavigate={onNavigate}
                   className="hover:text-white transition-colors"
                 >
                   {t.nav.custom}
-                </button>
+                </SpaLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/postavka')}
+                <SpaLink
+                  to="/postavka/"
+                  onNavigate={onNavigate}
                   className="hover:text-white transition-colors"
                 >
                   {t.nav.delivery}
-                </button>
+                </SpaLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/kontakty')}
+                <SpaLink
+                  to="/kontakty/"
+                  onNavigate={onNavigate}
                   className="hover:text-white transition-colors"
                 >
                   {t.nav.contacts}
-                </button>
+                </SpaLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/politika-konfidencialnosti')}
+                <SpaLink
+                  to="/politika-konfidencialnosti/"
+                  onNavigate={onNavigate}
                   className="hover:text-white transition-colors text-slate-300 hover:text-slate-100"
                 >
                   {t.footer.privacyPolicy}
-                </button>
+                </SpaLink>
               </li>
               <li className="pt-2">
                 <button
@@ -203,13 +204,13 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenQuoteModal, onOpenCr
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
-            <button
-              type="button"
-              onClick={() => onNavigate('/politika-konfidencialnosti')}
+            <SpaLink
+              to="/politika-konfidencialnosti/"
+              onNavigate={onNavigate}
               className="text-slate-300 hover:text-white underline transition-colors cursor-pointer"
             >
               {t.footer.privacyPolicy}
-            </button>
+            </SpaLink>
             <span className="hidden sm:inline text-slate-600">•</span>
             <span>{t.footer.disclaimer}</span>
           </div>
